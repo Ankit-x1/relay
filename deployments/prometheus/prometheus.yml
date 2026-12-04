@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: relay
+    static_configs:
+      # Native Prometheus + native Relay on Windows. Container usage: see docs.
+      - targets: ["127.0.0.1:8080"]
