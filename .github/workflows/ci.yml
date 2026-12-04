@@ -1,0 +1,62 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 1.26.x
+          cache: true
+      - run: go mod download
+      - run: go mod verify
+      - name: Formatting
+        shell: bash
+        run: test -z "$(gofmt -l cmd internal tests)"
+      - run: go vet ./...
+      - name: Static analysis
+        if: runner.os == 'Linux'
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - run: go test ./... -count=1 -timeout=120s
+      - name: Validate shipped configuration
+        env:
+          RELAY_API_KEY: 0123456789abcdef-secret
+        run: |
+          go run ./cmd/relay -config configs/relay.example.yaml -check-config
+          go run ./cmd/relay -config configs/relay.synthetic.yaml -check-config
+      - name: Race detector
+        if: runner.os == 'Linux'
+        run: go test -race ./... -count=1 -timeout=180s
+      - name: Build
+        run: go build ./...
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 1.26.x
+          cache: true
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+  binaries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 1.26.x
+      - name: Cross-build
+        run: |
+          mkdir -p bin
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o bin/relay-windows-amd64.exe ./cmd/relay
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o bin/relay-linux-amd64 ./cmd/relay
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relay-binaries
+          path: bin/
