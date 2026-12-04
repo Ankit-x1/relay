@@ -18,7 +18,13 @@ jobs:
       - run: go mod verify
       - name: Formatting
         shell: bash
-        run: test -z "$(gofmt -l cmd internal tests)"
+        run: |
+          unformatted="$(gofmt -l cmd internal tests)"
+          if [ -n "$unformatted" ]; then
+            echo "The following Go files need gofmt:"
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
       - run: go vet ./...
       - name: Static analysis
         if: runner.os == 'Linux'
