@@ -1,0 +1,48 @@
+# Copy to configs/relay.local.yaml. Never put real keys in this file.
+server:
+  host: "127.0.0.1"
+  port: 8080
+  read_header_timeout: "5s"
+  read_timeout: "30s"             # Header + request-body read, not generation.
+  idle_timeout: "120s"            # Idle keep-alive connections, not SSE silence.
+  shutdown_timeout: "30s"
+  request_timeout: "10m"          # Total upstream lifetime + downstream write deadline.
+  response_header_timeout: "10m"  # Non-streaming responses wait for generation before headers.
+  max_request_bytes: 1048576
+  max_in_flight: 1                # Conservative initial inference admission cap; no internal waiting queue.
+
+authentication:
+  enabled: true
+  clients:
+    - id: "local-dev"
+      key_env: "RELAY_API_KEY"
+      models: ["llama3.1:latest", "qwen2.5-coder:latest"]
+      # Optional per-client override:
+      # rate_limit:
+      #   requests_per_second: 2
+      #   burst: 4
+
+rate_limit:
+  requests_per_second: 5
+  burst: 10
+
+# Both models are served by your EXISTING Ollama instance, not two fake replicas.
+backends:
+  - id: "ollama-local"
+    url: "http://127.0.0.1:11434"
+    models: ["llama3.1:latest", "qwen2.5-coder:latest"]
+    enabled: true
+    health_path: "/"
+    # key_env: "OLLAMA_UPSTREAM_KEY" # Only for a backend requiring its OWN key.
+
+routing:
+  strategy: "least_outstanding"
+
+health:
+  interval: "10s"
+  timeout: "3s"
+  failure_threshold: 3
+
+logging:
+  level: "info"
+  format: "json"
