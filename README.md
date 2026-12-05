@@ -46,8 +46,6 @@ ollama pull qwen2.5-coder:latest
 - **YAML v3** for strict startup configuration and **`golang.org/x/time/rate`** for per-client token buckets.
 - **HTML, CSS, JavaScript and SVG** for the static project website and visual assets.
 
-The static website is separate from the Go gateway. GitHub's language percentages reflect detected file content, not the project's primary runtime or purpose.
-
 ## Architecture
 
 ```text
@@ -82,6 +80,38 @@ Models on one Ollama server share its capacity. Routing balances backend servers
 - Synthetic backend and bounded Go load generator.
 
 ## Quick start
+
+### Install with Go
+
+Requires Go 1.26 or newer. Install the Relay executable with:
+
+```sh
+go install github.com/Ankit-x1/relay/cmd/relay@latest
+```
+
+Make sure Go's binary directory (`GOBIN`, or `GOPATH/bin` when `GOBIN` is unset) is on your `PATH`. The executable does not include Ollama, model weights, or a configuration file.
+
+Download and copy the example configuration. In Linux/macOS:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/Ankit-x1/relay/main/configs/relay.example.yaml
+cp relay.example.yaml relay.local.yaml
+```
+
+In Windows PowerShell:
+
+```powershell
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Ankit-x1/relay/main/configs/relay.example.yaml" -OutFile relay.example.yaml
+Copy-Item relay.example.yaml relay.local.yaml
+```
+
+Set the `RELAY_API_KEY` environment variable and review the backend/model settings in `relay.local.yaml` before starting:
+
+```sh
+relay -config relay.local.yaml
+```
+
+Keep the local configuration private and out of version control. The OS-specific setup below includes key generation, validation, building from source, and client verification.
 
 ### Windows (PowerShell 5.1+)
 
