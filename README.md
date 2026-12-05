@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="Relay logo" width="64" height="64">
+  <img src="site/assets/logo.svg" alt="Relay logo" width="64" height="64">
 </p>
 
 <h1 align="center">Relay</h1>
@@ -26,6 +26,8 @@ Relay is a small Go inference gateway for an existing Ollama server. The example
 Relay provides an OpenAI-compatible chat-completions endpoint. It does not run an inference engine, alter prompts, implement agents, or download model weights.
 
 **Project site:** [ankit-x1.github.io/relay](https://ankit-x1.github.io/relay/)
+
+**Site source:** `site/`. During the Pages migration, the existing root copy is retained. Set the repository's Pages source to **GitHub Actions**, then manually run **Deploy GitHub Pages** to verify the new source before removing the root copy.
 
 **Setup guides:** [Windows PowerShell](docs/windows-runbook.md) · [Linux/macOS](docs/linux-runbook.md)
 
@@ -273,6 +275,7 @@ scripts/               real-model verification script
 examples/              optional Python HTTP client
 tests/integration/     local HTTP integration tests
 deployments/            optional Prometheus and Grafana files
+site/                   static project website and GitHub Pages source
 docs/                   runbooks, configuration, operations and benchmarks
 .github/workflows/      GitHub Actions workflow configuration
 ```
