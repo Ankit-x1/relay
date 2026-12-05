@@ -55,7 +55,28 @@
 <main id="main">
   <section class="hero container" id="overview" aria-labelledby="hero-title">
     <div class="hero-grid">
-      <div class="hero-copy"><div class="eyebrow"><span aria-hidden="true"></span>OPEN SOURCE · LOCAL INFERENCE GATEWAY</div><h1 id="hero-title">One gateway for<br><span>local model traffic.</span></h1><p>Put a consistent OpenAI-compatible API in front of your local models. Relay manages client access, request limits and backend routing—while Ollama runs inference.</p><div class="hero-actions"><a class="button orange" href="#capabilities">Explore capabilities <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a class="text-link" href="https://github.com/Ankit-x1/relay">Get Relay on GitHub <svg class="icon small" aria-hidden="true"><use href="#external"/></svg></a></div><div class="hero-footnote"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg><span>Your models stay in Ollama. Relay manages the traffic.</span></div></div>
+      <div class="hero-copy">
+        <div class="eyebrow"><span aria-hidden="true"></span>OPEN SOURCE · LOCAL INFERENCE GATEWAY</div>
+        <h1 id="hero-title">One gateway for<br><span>local model traffic.</span></h1>
+        <p>Put a consistent OpenAI-compatible API in front of your local models. Relay manages client access, request limits and backend routing—while Ollama runs inference.</p>
+        <div class="hero-actions"><a class="button orange" href="#capabilities">Explore capabilities <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a class="text-link" href="https://github.com/Ankit-x1/relay">Get Relay on GitHub <svg class="icon small" aria-hidden="true"><use href="#external"/></svg></a></div>
+        <aside class="release-panel" aria-labelledby="release-title">
+          <div class="release-panel-top">
+            <span class="release-label"><span aria-hidden="true"></span>FIRST PUBLIC RELEASE · v0.1.0</span>
+            <a class="release-link" href="https://github.com/Ankit-x1/relay/releases/tag/v0.1.0">View release &amp; downloads <svg class="icon small" aria-hidden="true"><use href="#external"/></svg></a>
+          </div>
+          <div class="release-panel-main">
+            <h2 id="release-title">Get Relay</h2>
+            <div class="release-platforms" aria-label="Prebuilt platforms">
+              <span>Windows amd64</span>
+              <span>Linux amd64</span>
+            </div>
+          </div>
+          <code class="release-command">go install github.com/Ankit-x1/relay/cmd/relay@v0.1.0</code>
+          <p class="release-note"><strong>SHA256 checksums are provided.</strong> Requires an existing Ollama server and a separately obtained configuration file; model weights are not bundled.</p>
+        </aside>
+        <div class="hero-footnote"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg><span>Your models stay in Ollama. Relay manages the traffic.</span></div>
+      </div>
       <figure class="hero-visual">
         <div class="visual-heading"><span class="mono">THE REQUEST BOUNDARY</span><span class="format-tag">HTTP + SSE</span></div>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 300" role="img" aria-labelledby="hero-diagram-title hero-diagram-desc"><title id="hero-diagram-title">A request passes from the client through Relay to Ollama</title><desc id="hero-diagram-desc">A conceptual request path, not a live status view. The client calls Relay; Relay authenticates, admits and routes the request to the configured Ollama inference backend.</desc><defs><pattern id="hero-dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#CFD9E8"/></pattern><linearGradient id="node-metal" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EFF3FA"/></linearGradient><marker id="hero-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="m1 1 5 3-5 3" fill="none" stroke="#244ED1" stroke-width="1.4"/></marker></defs><rect width="460" height="300" fill="url(#hero-dots)" opacity=".65"/><g fill="none" stroke="#244ED1" stroke-width="1.5"><path d="M156 73h37q17 0 17 17v38q0 17 17 17h15" marker-end="url(#hero-arrow)"/><path d="M332 196v39q0 17-17 17H210" marker-end="url(#hero-arrow)"/></g><rect x="26" y="39" width="130" height="68" rx="8" fill="url(#node-metal)" stroke="#CFD9E8"/><g stroke="#63758D" stroke-width="1.4" fill="none"><rect x="43" y="58" width="17" height="13" rx="2"/><path d="M48 76h7m-3.5-5v5"/></g><text x="71" y="68" fill="#172238" font-family="Arial,sans-serif" font-size="14" font-weight="600">Client</text><text x="43" y="91" fill="#5C6D83" font-family="Arial,sans-serif" font-size="10">OpenAI-compatible API</text><rect x="242" y="94" width="192" height="102" rx="10" fill="#F4F7FF" stroke="#84A5F2"/><image href="./assets/logo.svg" x="258" y="107" width="30" height="30" aria-hidden="true"/><text x="291" y="129" fill="#172238" font-family="Arial,sans-serif" font-size="20" font-weight="600">Relay</text><path d="M261 143h153" stroke="#D5DFF6"/><text x="261" y="164" fill="#465870" font-family="Arial,sans-serif" font-size="11">Authenticate · admit · route</text><text x="261" y="181" fill="#62748D" font-family="Arial,sans-serif" font-size="10">A lightweight Go gateway</text><rect x="26" y="220" width="184" height="63" rx="8" fill="url(#node-metal)" stroke="#CFD9E8"/><rect x="43" y="237" width="19" height="24" rx="3" fill="none" stroke="#63758D" stroke-width="1.3"/><path d="M48 243h9m-9 6h9m-9 6h4" stroke="#63758D" stroke-width="1.2"/><text x="73" y="245" fill="#172238" font-family="Arial,sans-serif" font-size="14" font-weight="600">Ollama</text><text x="73" y="265" fill="#5C6D83" font-family="Arial,sans-serif" font-size="10">Configured inference backend</text></svg>

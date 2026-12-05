@@ -69,6 +69,20 @@ h1{font-size:clamp(42px,4vw,56px);font-weight:580;line-height:1.12;letter-spacin
 h1 span{color:var(--blue)}
 .hero-copy>p{font-size:16px;line-height:1.9;max-width:510px;margin-top:24px}
 .hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:26px;margin-top:27px}
+.release-panel{position:relative;margin-top:18px;padding:15px 16px;border:1px solid #D5DEEC;border-radius:9px;background:linear-gradient(115deg,#FFFFFF 0%,#F2F5FA 100%);box-shadow:inset 0 1px 0 #FFFFFF,0 6px 20px #223b6a08}
+.release-panel::before{content:'';position:absolute;inset:0 auto 0 0;width:3px;border-radius:9px 0 0 9px;background:linear-gradient(var(--orange) 0 35%,var(--blue) 35% 100%)}
+.release-panel-top,.release-panel-main{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
+.release-label{display:flex;align-items:center;gap:8px;color:var(--blue);font:600 9px/1.5 var(--mono);letter-spacing:.45px}
+.release-label>span{width:6px;height:6px;flex-shrink:0;background:var(--orange);border-radius:1px;transform:rotate(45deg)}
+.release-link{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-size:11px;font-weight:600}
+.release-link:hover{text-decoration:underline;text-underline-offset:3px}
+.release-panel-main{margin-block:9px}
+.release-panel h2{color:var(--text);font-size:20px;line-height:1.3;letter-spacing:-.45px}
+.release-platforms{display:flex;flex-wrap:wrap;gap:6px}
+.release-platforms span{padding:3px 7px;border:1px solid #D7E1F7;border-radius:4px;background:#EEF3FF;color:#344D7E;font:9px/1.45 var(--mono);white-space:nowrap}
+.release-command{display:block;width:100%;padding:8px 10px;border:1px solid #DCE4EF;border-radius:5px;background:#F7F9FC;color:#243757;font:10px/1.6 var(--mono);overflow-wrap:anywhere;white-space:normal}
+.release-note{margin-top:7px;color:var(--subtle);font-size:10px;line-height:1.6}
+.release-note strong{color:var(--text);font-weight:600}
 .hero-footnote{display:flex;align-items:center;gap:9px;margin-top:22px;font-size:11px;color:var(--subtle)}
 .hero-footnote .icon{width:15px;height:15px;color:var(--blue)}
 .hero-visual{border:1px solid #CFD9E8;border-radius:14px;padding:0 14px;background:linear-gradient(135deg,#FFFFFF 10%,#F5F7FC 100%);box-shadow:0 20px 50px #2B477C0B,0 2px 4px #2B477C05,inset 0 1px 0 #FFFFFF;position:relative}
@@ -201,6 +215,7 @@ h2{font-size:clamp(30px,2.75vw,38px);line-height:1.2;letter-spacing:-1.35px}
 @media(max-width:900px){.technology-list{column-gap:20px}.technology-list li{gap:10px}.technology-list li span{font-size:10px}}
 @media(max-width:650px){.eyebrow{font-size:10px}.technology-list li span{font-size:11px}.footer-bottom{font-size:9px}.dashboard-frame .frame-heading>span{font-size:11px}.dashboard-frame .frame-heading .text-link{font-size:10px;flex-shrink:0}.footer-bottom>span{max-width:48%}}
 @media(max-width:360px){.technology-list li{flex-direction:column;align-items:flex-start;gap:8px}.technology-list li span{font-size:10px}.hero-actions{gap:16px}.hero-actions .button{padding:12px;font-size:10px;gap:9px}.hero-actions .text-link{font-size:10px}.eyebrow{font-size:9px}}
+@media(max-width:500px){.release-panel{padding:13px 14px}.release-panel-main{align-items:flex-start;flex-direction:column}.release-command{font-size:9px}.release-note{font-size:10px}}
 @media(min-width:651px) and (max-width:800px){.architecture-frame picture{padding-block:8px}.architecture-frame picture img{max-width:480px;margin-inline:auto}}
 
 /* Typography refinement — improve reading comfort without changing the layout. */
