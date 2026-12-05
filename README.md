@@ -1,13 +1,50 @@
-# Relay
+<p align="center">
+  <img src="assets/logo.svg" alt="Relay logo" width="64" height="64">
+</p>
 
-Relay is a small Go inference gateway for an existing Ollama server. Its default configuration names two models:
+<h1 align="center">Relay</h1>
+
+<p align="center">A lightweight Go gateway for local Ollama inference.</p>
+
+<p align="center">
+  <a href="https://github.com/Ankit-x1/relay/actions/workflows/ci.yml"><img src="https://github.com/Ankit-x1/relay/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Go-1.26.0-00ADD8?logo=go&logoColor=white" alt="Go 1.26.0">
+  <img src="https://img.shields.io/badge/Ollama-local%20inference-black?logo=ollama&logoColor=white" alt="Ollama local inference">
+  <img src="https://img.shields.io/badge/Prometheus-metrics-E6522C?logo=prometheus&logoColor=white" alt="Prometheus metrics">
+  <img src="https://img.shields.io/badge/Grafana-dashboards-F46800?logo=grafana&logoColor=white" alt="Grafana dashboards">
+</p>
+
+Relay is a small Go inference gateway for an existing Ollama server. The example configuration names two models:
 
 - `llama3.1:latest`
 - `qwen2.5-coder:latest`
 
 Relay provides an OpenAI-compatible chat-completions endpoint. It does not run an inference engine, alter prompts, implement agents, or download model weights.
 
+**Project site:** [ankit-x1.github.io/relay](https://ankit-x1.github.io/relay/)
+
 **Setup guides:** [Windows PowerShell](docs/windows-runbook.md) · [Linux/macOS](docs/linux-runbook.md)
+
+Install Go 1.26 or newer, Git, and Ollama. Check the configured model names with `ollama list`; Relay does not download weights. If either default model is missing, install only the missing one:
+
+```text
+ollama pull llama3.1:latest
+ollama pull qwen2.5-coder:latest
+```
+
+## Technology stack
+
+- **Go 1.26+** for the gateway, built on the standard library HTTP server and `httputil.ReverseProxy`.
+- **Ollama** for local model inference; Relay does not load or download model weights.
+- **Prometheus client library** for metrics and **Prometheus/Grafana** for optional collection and dashboards.
+- **YAML v3** for strict startup configuration and **`golang.org/x/time/rate`** for per-client token buckets.
+- **HTML, CSS, JavaScript and SVG** for the static project website and visual assets.
+
+The static website is separate from the Go gateway. GitHub's language percentages reflect detected file content, not the project's primary runtime or purpose.
 
 ## Architecture
 
@@ -46,9 +83,16 @@ Models on one Ollama server share its capacity. Routing balances backend servers
 
 ### Windows (PowerShell 5.1+)
 
-Install Go 1.26 or newer and Ollama. Check `ollama list` for the model names configured in `configs/relay.example.yaml`. No model weights are downloaded by Relay.
+Clone the repository and enter its root:
 
-Run in the repository root. Copy the example only when a local config does not already exist:
+```powershell
+git clone https://github.com/Ankit-x1/relay.git
+Set-Location relay
+go version
+ollama list
+```
+
+Confirm `ollama list` contains the model names in the example config. Copy the config only if a local copy does not already exist:
 
 ```powershell
 if (-not (Test-Path "configs\relay.local.yaml")) {
@@ -58,26 +102,35 @@ $bytes = New-Object byte[] 32
 $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
 try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
 $env:RELAY_API_KEY = [Convert]::ToBase64String($bytes)
+if ($env:RELAY_API_KEY.Length -lt 16) { throw "API key is too short." }
+go mod download
 go run ./cmd/relay -config configs/relay.local.yaml -check-config
+if ($LASTEXITCODE -ne 0) { throw "Local configuration check failed." }
+go run ./cmd/relay -config configs/relay.synthetic.yaml -check-config
+if ($LASTEXITCODE -ne 0) { throw "Synthetic configuration check failed." }
 New-Item -ItemType Directory -Force bin | Out-Null
 go build -trimpath -o bin/relay.exe ./cmd/relay
 ```
 
-Open a child client terminal from the configured terminal so it inherits the same key:
+The synthetic config uses warning-level logging, so a successful `-check-config` may print no success message. The PowerShell checks above explicitly fail if either command exits unsuccessfully.
+
+**Terminal 1 (server):** keep this PowerShell session open. It holds `RELAY_API_KEY`. Launch the client terminal from here so the child inherits the same environment:
 
 ```powershell
 Start-Process powershell.exe -ArgumentList "-NoExit" -WorkingDirectory $PWD.Path
 ```
 
-In the original terminal, start Relay:
+Start Relay in Terminal 1:
 
 ```powershell
 .\bin\relay.exe -config configs/relay.local.yaml
 ```
 
-In the child terminal, check health, readiness and the authenticated model list, then verify both configured models with small real requests:
+**Terminal 2 (client):** check liveness/readiness and the authenticated model list, then verify both configured models with small real requests:
 
 ```powershell
+if (-not $env:RELAY_API_KEY) { throw "API key missing in client terminal." }
+Write-Host "Client API key inherited successfully."
 Invoke-RestMethod http://127.0.0.1:8080/healthz
 Invoke-RestMethod http://127.0.0.1:8080/readyz
 $headers = @{ Authorization = "Bearer $env:RELAY_API_KEY" }
@@ -106,11 +159,14 @@ Metrics are available on the local listener:
 curl.exe -s http://127.0.0.1:8080/metrics | Select-String '^relay_'
 ```
 
+For a quick operational check, inspect `relay_requests_total`, `relay_requests_in_flight`, `relay_backend_health`, `relay_backend_active_requests`, `relay_backend_errors_total`, and `relay_stream_disconnects_total`. In-flight and active-request values should return to zero after requests finish.
+
 Press Ctrl+C once in the Relay terminal for graceful shutdown; a second interrupt uses the OS default termination behavior.
 
 Cross-build Windows and Linux amd64 binaries from PowerShell:
 
 ```powershell
+New-Item -ItemType Directory -Force bin | Out-Null
 $oldCGO = $env:CGO_ENABLED
 $oldGOARCH = $env:GOARCH
 $oldGOOS = $env:GOOS
@@ -130,17 +186,26 @@ try {
 
 ### Linux/macOS (bash)
 
-Install Go 1.26 or newer and Ollama. Check `ollama list` for the model names configured in `configs/relay.example.yaml`. Run in the repository root:
+Clone the repository, then check `ollama list` for the model names configured in `configs/relay.example.yaml`:
 
 ```bash
+set -e
+git clone https://github.com/Ankit-x1/relay.git
+cd relay
+go version
+ollama list
 if [ ! -f configs/relay.local.yaml ]; then cp configs/relay.example.yaml configs/relay.local.yaml; fi
 export RELAY_API_KEY="$(openssl rand -base64 32)"
+go mod download
 go run ./cmd/relay -config configs/relay.local.yaml -check-config
+go run ./cmd/relay -config configs/relay.synthetic.yaml -check-config
 mkdir -p bin
 go build -trimpath -o bin/relay ./cmd/relay
 ./bin/relay -config configs/relay.local.yaml &
 relay_pid=$!
 ```
+
+The synthetic config uses warning-level logging, so a successful `-check-config` may print no success message; check the command's exit code.
 
 In the same shell, check the endpoints and model list, then send a non-streaming request:
 
@@ -167,6 +232,7 @@ Stop Relay gracefully with `kill -TERM "$relay_pid"` and wait for it with `wait 
 Cross-build both amd64 targets:
 
 ```bash
+mkdir -p bin
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o bin/relay-linux-amd64 ./cmd/relay
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o bin/relay-windows-amd64.exe ./cmd/relay
 ```
@@ -219,6 +285,8 @@ PowerShell:
 
 ```powershell
 gofmt -w cmd internal tests
+go mod download
+go mod verify
 go vet ./...
 go test ./... -count=1 -timeout=120s
 go test -race ./... -count=1 -timeout=180s
@@ -229,7 +297,10 @@ go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 Bash:
 
 ```bash
+set -e
 gofmt -w cmd internal tests
+go mod download
+go mod verify
 go vet ./...
 go test ./... -count=1 -timeout=120s
 go test -race ./... -count=1 -timeout=180s
@@ -239,7 +310,31 @@ go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
 The workflow configuration in `.github/workflows/ci.yml` defines Windows/Ubuntu tests, Ubuntu race and static-analysis jobs, vulnerability scanning, and cross-build artifacts. This documents the workflow configuration, not a remote Actions result. Makefile targets are optional Linux/macOS conveniences; Go commands above do not require Make.
 
-## Security and limitations
+For a synthetic gateway transport check, use three separate terminals: start the mock backend, then Relay, then the load driver. Set the same `RELAY_API_KEY` in the Relay and load-driver terminals. This does not run model inference; see [benchmark methodology](docs/benchmarks.md) before increasing concurrency.
+
+Terminal 1 (mock backend):
+
+```sh
+go run ./cmd/mock-backend -addr 127.0.0.1:18081 -events 10 -delay 20ms
+```
+
+Terminal 2 (Relay):
+
+```sh
+go run ./cmd/relay -config configs/relay.synthetic.yaml
+```
+
+Terminal 3 (load driver):
+
+```sh
+go run ./cmd/relay-load -n 100 -c 10
+```
+
+## Security
+
+Client API keys are read from configured environment variables at startup. Relay stores SHA-256 digests in memory and compares presented key digests using a constant-time comparison; the raw client key is not written to configuration or logs. Keep the key private, use a distinct high-entropy key per client, and keep the default listener on loopback unless network access is deliberately secured. See [SECURITY.md](SECURITY.md) for vulnerability reporting.
+
+## Limitations
 
 - The example binds to loopback. Keep the listener private: `/metrics`, `/healthz`, and `/readyz` are unauthenticated on the API listener.
 - Non-streaming inference may return no upstream headers until generation finishes. The shipped example sets `response_header_timeout` to 10 minutes, equal to `request_timeout`; ensure this covers the slowest generation or use `stream: true` for long outputs.
@@ -249,6 +344,10 @@ The workflow configuration in `.github/workflows/ci.yml` defines Windows/Ubuntu 
 - Upstream Ollama errors, including a runner failure status such as 500, are passed through unchanged; Relay logs the request status and outcome, not the upstream error body.
 
 The gateway has process-local state and no hot reload. Health checks establish service reachability, not model installation or GPU availability. There are no automatic inference retries or token counts inferred from SSE chunks. No performance, security-audit, or production-readiness claim is made here.
+
+## Contributing
+
+Contributions should preserve Relay's narrow gateway role and behavior contracts. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local validation commands and contribution guidelines.
 
 ## License
 
