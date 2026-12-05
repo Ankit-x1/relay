@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Relay — A controlled gateway for local inference</title><desc id="desc">Relay is an open-source Go infrastructure project. Go, Ollama, Prometheus and Grafana.</desc>
+<rect width="1200" height="630" fill="#10181b"/><path d="M72 118h1056M72 538h1056" stroke="#3a5055"/>
+<rect x="72" y="54" width="40" height="40" rx="7" fill="#122225"/><path d="M78 61h17v7H85v19h-7Zm28 26H89v-7h10V61h7Z" fill="#8ed9c6"/>
+<g font-family="Arial,Helvetica,sans-serif"><text x="128" y="84" font-size="28" font-weight="600" fill="#eef3f0">Relay</text><text x="72" y="254" font-size="62" fill="#eef3f0">Local inference.</text><text x="72" y="335" font-size="62" fill="#8ed9c6">Explicit control.</text><text x="74" y="408" font-size="23" fill="#a8b9bb">A lightweight Go gateway for local LLM services.</text></g>
+<g font-family="Consolas,monospace" font-size="16" fill="#91a7aa"><text x="74" y="578">Go / Ollama / Prometheus / Grafana</text><text x="1128" y="578" text-anchor="end">OPEN SOURCE</text></g>
+</svg>

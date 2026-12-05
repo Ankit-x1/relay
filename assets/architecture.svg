@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="440" viewBox="0 0 1080 440" role="img" aria-labelledby="title desc">
+  <title id="title">Relay: inference request path and observability data flow</title>
+  <desc id="desc">API clients send requests to Relay, a single Go process handling client authentication, model permissions, validation, rate limiting, bounded body and inference admission, health-aware least-outstanding backend selection, HTTP and SSE forwarding, deadlines and cancellation. Ollama, outside the Relay boundary, performs inference. Responses return on the same HTTP path. Separately, Prometheus scrapes Relay's metrics endpoint and Grafana queries Prometheus. Observability arrows show metric data flow, not HTTP request direction.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="m1 1 5 3-5 3" fill="none" stroke="#8ed9c6" stroke-width="1.2"/></marker>
+    <marker id="muted-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="m1 1 5 3-5 3" fill="none" stroke="#99afc5" stroke-width="1.2"/></marker>
+    <style>text{font-family:Arial,Helvetica,sans-serif}.label{font:10px Consolas,'Courier New',monospace;letter-spacing:1.2px;fill:#9aacae}.head{font-size:18px;font-weight:600;fill:#edf3f0}.body{font-size:13px;fill:#b0c0c0}.small{font-size:11px;fill:#9aacae}</style>
+  </defs>
+  <rect width="1080" height="440" fill="#131d20"/>
+  <text x="28" y="31" class="label">01 / INFERENCE REQUEST</text>
+  <text x="1052" y="31" text-anchor="end" class="small">JSON + SSE responses return along the same path</text>
+  <rect x="28" y="97" width="176" height="118" rx="5" fill="#182428" stroke="#3a4d52"/>
+  <text x="48" y="131" class="head">API Client</text>
+  <text x="48" y="158" class="body">OpenAI-compatible</text><text x="48" y="181" class="body">HTTP requests</text>
+  <path d="M204 156H270" fill="none" stroke="#8ed9c6" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="270" y="61" width="504" height="190" rx="5" fill="#192b2b" stroke="#588c7e"/>
+  <text x="292" y="91" class="head">Relay Gateway</text><text x="752" y="89" text-anchor="end" class="label" style="fill:#8ed9c6">GO PROCESS</text>
+  <path d="M292 107H752" stroke="#365149"/>
+  <text x="292" y="134" class="body">Authentication + model permissions · request validation</text>
+  <text x="292" y="160" class="body">Rate limiting · bounded bodies + inference concurrency</text>
+  <text x="292" y="186" class="body">Health-aware registry · least-outstanding backend selection</text>
+  <text x="292" y="225" class="small">HTTP / SSE forwarding · deadlines · cancellation · graceful shutdown</text>
+  <path d="M774 156H840" fill="none" stroke="#8ed9c6" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="840" y="97" width="212" height="118" rx="5" fill="#182428" stroke="#3a4d52"/>
+  <text x="860" y="131" class="head">Ollama Backend</text>
+  <text x="860" y="158" class="body">Model loading, scheduling</text><text x="860" y="181" class="body">and actual inference</text>
+  <path d="M28 283H1052" stroke="#334348"/>
+  <text x="28" y="313" class="label">02 / OBSERVABILITY</text><text x="1052" y="313" text-anchor="end" class="small">Arrows indicate metric data flow</text>
+  <rect x="28" y="336" width="250" height="76" rx="5" fill="#182428" stroke="#3a4d52"/>
+  <text x="47" y="366" class="head">Relay /metrics</text><text x="47" y="391" class="small">Request, backend + Go/process metrics</text>
+  <path d="M278 373H415" fill="none" stroke="#99afc5" stroke-width="1.5" marker-end="url(#muted-arrow)"/>
+  <text x="346" y="358" text-anchor="middle" class="small">scraped by</text>
+  <rect x="415" y="336" width="250" height="76" rx="5" fill="#182428" stroke="#3a4d52"/>
+  <text x="434" y="366" class="head">Prometheus</text><text x="434" y="391" class="small">Scrapes + stores time-series metrics</text>
+  <path d="M665 373H802" fill="none" stroke="#99afc5" stroke-width="1.5" marker-end="url(#muted-arrow)"/>
+  <text x="733" y="358" text-anchor="middle" class="small">queried by</text>
+  <rect x="802" y="336" width="250" height="76" rx="5" fill="#182428" stroke="#3a4d52"/>
+  <text x="821" y="366" class="head">Grafana</text><text x="821" y="391" class="small">Visualizes collected metrics</text>
+</svg>

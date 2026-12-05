@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" role="img" aria-labelledby="title desc">
+  <title id="title">Relay — paired gateway mark</title>
+  <desc id="desc">Two opposing geometric gates form a continuous negative-space passage. A teal symbol on a charcoal tile, suitable for light and dark backgrounds.</desc>
+  <rect width="40" height="40" rx="7" fill="#122225"/>
+  <path d="M6 7h17v7H13v19H6Z" fill="#8ed9c6"/>
+  <path d="M34 33H17v-7h10V7h7Z" fill="#8ed9c6"/>
+</svg>

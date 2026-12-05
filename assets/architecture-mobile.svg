@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="956" viewBox="0 0 400 956" role="img" aria-labelledby="title desc">
+  <title id="title">Relay architecture — vertically arranged for smaller screens</title>
+  <desc id="desc">Inference requests pass from API Client to Relay Gateway to Ollama. Relay controls authentication, permissions, validation, rate limiting, body and concurrency admission, health-aware least-outstanding backend selection, HTTP and SSE forwarding, deadlines, cancellation and shutdown. Ollama performs inference; responses return on the same path. In a separate observability data flow, Prometheus scrapes Relay metrics and Grafana queries Prometheus.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="m1 1 5 3-5 3" fill="none" stroke="#8ed9c6" stroke-width="1.2"/></marker><style>text{font-family:Arial,Helvetica,sans-serif}.label{font:11px Consolas,'Courier New',monospace;letter-spacing:1px;fill:#9aacae}.head{font-size:19px;font-weight:600;fill:#edf3f0}.body{font-size:14px;fill:#b0c0c0}.small{font-size:12px;fill:#9aacae}</style></defs>
+  <rect width="400" height="956" fill="#131d20"/>
+  <text x="24" y="34" class="label">01 / INFERENCE REQUEST</text>
+  <rect x="24" y="55" width="352" height="86" rx="5" fill="#182428" stroke="#3a4d52"/>
+  <text x="44" y="90" class="head">API Client</text><text x="44" y="116" class="body">OpenAI-compatible HTTP requests</text>
+  <path d="M200 141v36" stroke="#8ed9c6" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="24" y="178" width="352" height="250" rx="5" fill="#192b2b" stroke="#588c7e"/>
+  <text x="44" y="211" class="head">Relay Gateway</text><text x="44" y="237" class="label" style="fill:#8ed9c6">GO PROCESS BOUNDARY</text>
+  <path d="M44 253H356" stroke="#365149"/>
+  <g class="body"><text x="44" y="281">Authentication + model permissions</text><text x="44" y="307">Validation + per-client rate limiting</text><text x="44" y="333">Bounded bodies + inference concurrency</text><text x="44" y="359">Health-aware least-outstanding routing</text><text x="44" y="385">HTTP / SSE · deadlines · cancellation</text><text x="44" y="411">Graceful shutdown</text></g>
+  <path d="M200 428v36" stroke="#8ed9c6" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="24" y="465" width="352" height="95" rx="5" fill="#182428" stroke="#3a4d52"/>
+  <text x="44" y="501" class="head">Ollama Backend</text><text x="44" y="529" class="body">Model loading, scheduling and inference</text>
+  <text x="24" y="589" class="small">JSON + SSE responses return on the same path.</text>
+  <path d="M24 614H376" stroke="#334348"/>
+  <text x="24" y="649" class="label">02 / OBSERVABILITY DATA FLOW</text>
+  <rect x="24" y="671" width="352" height="65" rx="5" fill="#182428" stroke="#3a4d52"/>
+  <text x="44" y="699" class="head">Relay /metrics</text><text x="44" y="722" class="small">Request, backend + Go/process metrics</text>
+  <path d="M200 741v27" fill="none" stroke="#8ed9c6" stroke-width="1.3" marker-end="url(#arrow)"/><text x="216" y="759" class="small">scraped by</text>
+  <rect x="24" y="774" width="352" height="65" rx="5" fill="#182428" stroke="#3a4d52"/>
+  <text x="44" y="802" class="head">Prometheus</text><text x="44" y="825" class="small">Scrapes + stores time-series metrics</text>
+  <path d="M200 844v27" fill="none" stroke="#8ed9c6" stroke-width="1.3" marker-end="url(#arrow)"/><text x="216" y="862" class="small">queried by</text>
+  <rect x="24" y="877" width="352" height="57" rx="5" fill="#182428" stroke="#3a4d52"/>
+  <text x="44" y="903" class="head">Grafana</text><text x="44" y="924" class="small">Visualizes collected metrics</text>
+</svg>
